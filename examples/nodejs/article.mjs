@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node article.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.lesechos.fr/politique-societe/politique/presidentielle-2027-philippe-attal-et-retailleau-daccord-pour-debattre-devant-les-parlementaires-la-pression-monte-sur-lisnard-2266411",
+  "query": "https://www.lesechos.fr/monde/europe/serbie-victoire-ecrasante-de-radomir-saicic-des-le-premier-tour-de-la-presidentielle-2269531",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/lesechos/article?${params}`, {

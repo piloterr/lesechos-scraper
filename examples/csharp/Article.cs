@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://www.lesechos.fr/politique-societe/politique/presidentielle-2027-philippe-attal-et-retailleau-daccord-pour-debattre-devant-les-parlementaires-la-pression-monte-sur-lisnard-2266411");
+    "query=" + Uri.EscapeDataString("https://www.lesechos.fr/monde/europe/serbie-victoire-ecrasante-de-radomir-saicic-des-le-premier-tour-de-la-presidentielle-2269531");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/lesechos/article?" + query);
 var body = await response.Content.ReadAsStringAsync();

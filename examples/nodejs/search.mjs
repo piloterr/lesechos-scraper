@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node search.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.lesechos.fr",
+  "query": "https://www.lesechos.fr/monde",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/lesechos/search?${params}`, {

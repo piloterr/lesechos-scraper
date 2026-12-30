@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Les Echos Scraper API by Piloterr – scrape Les Echos data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lesechos-scraper"><img src="images/banner.png" alt="Les Echos Scraper API by Piloterr – scrape Les Echos data as JSON" width="100%"></a>
 </p>
 
 # Les Echos Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lesechos-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Les Echos Scraper API** lets you extract public data from Les Echos as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Les Echos Article API** — Read one Les Echos story: headline, byline, timestamps, and paragraphs.
-- **Les Echos Search API** — List Les Echos stories from the front page, a section URL, or a keyword.
+- **Les Echos Article API** — Read a Les Echos article from its URL: headline, standfirst, byline, dates, image and paragraphs, for business news monitoring in French.
+- **Les Echos Search API** — Get Les Echos story links and headlines from the front page or a section URL, or filter front page headlines by keyword, to follow business news.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Les Echos Article API](#les-echos-article-api) | `/v2/lesechos/article` | 100 | Read one Les Echos story |
-| [Les Echos Search API](#les-echos-search-api) | `/v2/lesechos/search` | 100 | List Les Echos stories from the front page, a section URL, or a keyword. |
+| [Les Echos Article API](#les-echos-article-api) | `/v2/lesechos/article` | 100 | Read a Les Echos article from its URL |
+| [Les Echos Search API](#les-echos-search-api) | `/v2/lesechos/search` | 100 | Get Les Echos story links and headlines from the front page or a section URL, or filter front page headlines by keyword, to follow business news. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lesechos-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Les Echos Article API
 
-Read one Les Echos story: headline, byline, timestamps, and paragraphs.
+Read a Les Echos article from its URL: headline, standfirst, byline, dates, image and paragraphs, for business news monitoring in French.
 
 `GET | POST https://api.piloterr.com/v2/lesechos/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Les Echos story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Les Echos article URL from search. |
+| `query` | string | ✅ | URL of an article on lesechos.fr, such as a url returned by Les Echos Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/lesechos/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.lesechos.fr/politique-societe/politique/presidentielle-2027-philippe-attal-et-retailleau-daccord-pour-debattre-devant-les-parlementaires-la-pression-monte-sur-lisnard-2266411",
+        "query": "https://www.lesechos.fr/monde/europe/serbie-victoire-ecrasante-de-radomir-saicic-des-le-premier-tour-de-la-presidentielle-2269531",
     },
     timeout=120,
 )
@@ -87,12 +87,13 @@ type LesEchosArticle = {
   authors?: string[];
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.lesechos.fr/politique-societe/politique/presidentielle-2027-philippe-attal-et-retailleau-daccord-pour-debattre-devant-les-parlementaires-la-pression-monte-sur-lisnard-2266411",
+  "query": "https://www.lesechos.fr/monde/europe/serbie-victoire-ecrasante-de-radomir-saicic-des-le-premier-tour-de-la-presidentielle-2269531",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/lesechos/article?${params}`, {
@@ -113,7 +114,7 @@ POST https://api.piloterr.com/v2/lesechos/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.lesechos.fr/politique-societe/politique/presidentielle-2027-philippe-attal-et-retailleau-daccord-pour-debattre-devant-les-parlementaires-la-pression-monte-sur-lisnard-2266411"}
+{"query": "https://www.lesechos.fr/monde/europe/serbie-victoire-ecrasante-de-radomir-saicic-des-le-premier-tour-de-la-presidentielle-2269531"}
 ```
 </details>
 
@@ -123,18 +124,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.lesechos.fr/politique-societe/politique/presidentielle-2027-philippe-attal-et-retailleau-daccord-pour-debattre-devant-les-par…",
-  "title": "Présidentielle 2027 : Philippe, Attal et Retailleau d'accord pour débattre devant les parlementaires, la pression monte sur Lisnard",
+  "url": "https://www.lesechos.fr/monde/europe/serbie-victoire-ecrasante-de-radomir-saicic-des-le-premier-tour-de-la-presidentielle-2269531",
+  "title": "Serbie : victoire écrasante de Radomir Saicic dès le premier tour de la présidentielle",
   "authors": [
     "example"
   ],
-  "image_url": "https://media.lesechos.com/api/v1/images/view/6b1544201181c46baa03053f/1280x720/02103107831514-web-tete.jpg",
+  "image_url": "https://media.lesechos.com/api/v1/images/view/6b3184c985b7104950083d02/v2-1280x853-jpg/0220149777821-web-tete.jpg",
   "paragraphs": [
-    "Ce débat, qui aurait lieu devant les parlementaires de la droite et du centre, pourrait se tenir le 12 janvier. La présence de David Lisn…",
-    "Les candidats de la droite et du centre vont-ils enfin réussir à se réunir, au moins le temps d'un débat ? Près de 200 parlementaires ont…"
+    "Selon les premiers chiffres sortis des urnes, le candidat de la Liste étudiante, un jeune mouvement réformiste, a remporté le scrutin ave…",
+    "Il n'y aura pas eu de suspense. Dimanche, les Serbes ont élu dès le premier tour le candidat de la Liste étudiante, majoritaire au Parlem…"
   ],
-  "description": "Ce débat, qui aurait lieu devant les parlementaires de la droite et du centre, pourrait se tenir le 12 janvier. La présence de David Lisn…",
-  "published_at": "2026-12-06T12:16:36+01:00"
+  "updated_at": "2026-12-28T09:22:23+01:00",
+  "description": "Selon les premiers chiffres sortis des urnes, le candidat de la Liste étudiante, un jeune mouvement réformiste, a remporté le scrutin ave…",
+  "published_at": "2026-12-27T22:35:56+01:00"
 }
 ```
 
@@ -142,17 +144,18 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the article that was read. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Names credited on the article. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Text of the page in reading order, one string per paragraph. |
+| `updated_at` | string | Date and time of the last update, ISO 8601. |
+| `description` | string | Standfirst published with the article. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## Les Echos Search API
 
-List Les Echos stories from the front page, a section URL, or a keyword.
+Get Les Echos story links and headlines from the front page or a section URL, or filter front page headlines by keyword, to follow business news.
 
 `GET | POST https://api.piloterr.com/v2/lesechos/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -160,8 +163,8 @@ List Les Echos stories from the front page, a section URL, or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Les Echos URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | A keyword matched against front page headlines, or the URL of a page on lesechos.fr. Leave empty for the front page. |
+| `page` | number | — | Page number, starting at 1, with 20 links per page. |
 
 ### Python example
 
@@ -174,7 +177,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/lesechos/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.lesechos.fr",
+        "query": "https://www.lesechos.fr/monde",
     },
     timeout=120,
 )
@@ -191,7 +194,6 @@ type LesEchosSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -203,7 +205,7 @@ type LesEchosSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.lesechos.fr",
+  "query": "https://www.lesechos.fr/monde",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/lesechos/search?${params}`, {
@@ -224,7 +226,7 @@ POST https://api.piloterr.com/v2/lesechos/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.lesechos.fr"}
+{"query": "https://www.lesechos.fr/monde"}
 ```
 </details>
 
@@ -236,9 +238,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.lesechos.fr/politique-societe/politique/presidentielle-2027-philippe-attal-et-retailleau-daccord-pour-debattre-devant-les-par…",
-      "title": "Présidentielle 2027 : Philippe, Attal et Retailleau d'accord pour débattre devant les parlementaires, la pression monte sur Lisnard",
-      "image_url": "https://media.lesechos.com/api/v1/images/view/6b1544201181c46baa03053f/1280x720/02103107831514-web-tete.jpg"
+      "url": "https://www.lesechos.fr/monde/ameriques/pourquoi-trump-sen-prend-a-cuba-2269579",
+      "title": "Pourquoi Trump s'en prend à Cuba"
+    },
+    {
+      "url": "https://www.lesechos.fr/monde/ameriques/cuba-trump-affirme-que-les-etats-unis-ont-lance-une-frappe-de-precision-dans-le-port-de-la-havane…",
+      "title": "Cuba : après les frappes américaines, le président cubain dénonce le « faux prétexte » de Trump"
     }
   ],
   "pagination": {
@@ -255,11 +260,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Story links, each with title, url and, when the link carries a picture, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (links returned), total_results, total_pages and next (null). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -293,7 +297,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Les Echos plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Les Echos plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=lesechos-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -309,11 +313,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/lesechos/article` **100**, `/v2/lesechos/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/lesechos/article` **100**, `/v2/lesechos/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=lesechos-scraper) for plans.
 
 ### What data does the Les Echos API return?
 
-Each endpoint returns structured JSON: **Les Echos Article** — `url`, `title`, `authors`, `image_url`, `paragraphs`, `description`; **Les Echos Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **Les Echos Article** — `url`, `title`, `authors`, `image_url`, `paragraphs`, `updated_at`; **Les Echos Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Les Echos results?
 
@@ -352,20 +356,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=lesechos-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=lesechos-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lesechos-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=lesechos-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Les Echos is a trademark of its respective owner. This repository is not affiliated with or endorsed by Les Echos. Examples are released under the MIT license.</sub>
